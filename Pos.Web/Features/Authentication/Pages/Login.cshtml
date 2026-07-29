@@ -1,0 +1,32 @@
+@page "/Login"
+@model Pos.Web.Features.Authentication.Pages.LoginModel
+@{
+    ViewData["Title"] = "Login";
+    Layout = "/Pages/Shared/_LoginLayout.cshtml";
+}
+
+<div class="login-container">
+    <div class="login-card">
+        <div class="login-logo">
+            <h1 class="login-title">POS System</h1>
+            <p class="login-subtitle">Sign in to continue</p>
+        </div>
+
+        @if (!string.IsNullOrEmpty(Model.ErrorMessage))
+        {
+            <div class="alert alert-error">@Model.ErrorMessage</div>
+        }
+
+        <form method="post">
+            <div style="margin-bottom: var(--space-4);">
+                <label style="display: block; margin-bottom: var(--space-2); font-weight: var(--weight-medium);">Username</label>
+                <input asp-for="Input.Username" autocomplete="username" placeholder="Enter username" />
+            </div>
+            <div style="margin-bottom: var(--space-6);">
+                <label style="display: block; margin-bottom: var(--space-2); font-weight: var(--weight-medium);">Password</label>
+                <input asp-for="Input.Password" type="password" autocomplete="current-password" placeholder="Enter password" />
+            </div>
+            <button type="submit" class="btn btn-primary btn-lg" style="width: 100%;">Login</button>
+        </form>
+    </div>
+</div>

@@ -1,0 +1,86 @@
+### =====================================================
+### AUTHENTICATION API TESTS
+### =====================================================
+### Test scenarios for login, logout, and auth verification
+### =====================================================
+
+@baseUrl = http://localhost:5000
+
+### -----------------------------------------------------
+### Scenario 1: Successful login as admin
+### Expected: 200 OK with user details
+### -----------------------------------------------------
+# @name login_admin
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{
+    "username": "admin",
+    "password": "admin123"
+}
+
+### -----------------------------------------------------
+### Scenario 2: Successful login as cashier
+### Expected: 200 OK with user details
+### -----------------------------------------------------
+# @name login_cashier
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{
+    "username": "cashier",
+    "password": "cashier123"
+}
+
+### -----------------------------------------------------
+### Scenario 3: Login with invalid password
+### Expected: 401 Unauthorized
+### -----------------------------------------------------
+# @name login_invalid_password
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{
+    "username": "admin",
+    "password": "wrongpassword"
+}
+
+### -----------------------------------------------------
+### Scenario 4: Login with non-existent user
+### Expected: 401 Unauthorized
+### -----------------------------------------------------
+# @name login_nonexistent_user
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{
+    "username": "nonexistent",
+    "password": "password123"
+}
+
+### -----------------------------------------------------
+### Scenario 5: Login with empty credentials
+### Expected: 401 Unauthorized
+### -----------------------------------------------------
+# @name login_empty_credentials
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{
+    "username": "",
+    "password": ""
+}
+
+### -----------------------------------------------------
+### Scenario 6: Get current user info (requires login)
+### Expected: 200 OK with user details
+### -----------------------------------------------------
+# @name get_me
+GET {{baseUrl}}/api/auth/me
+
+### -----------------------------------------------------
+### Scenario 7: Logout
+### Expected: 200 OK
+### -----------------------------------------------------
+# @name logout
+POST {{baseUrl}}/api/auth/logout

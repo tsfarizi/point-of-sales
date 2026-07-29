@@ -1,0 +1,115 @@
+### =====================================================
+### FULL END-TO-END FLOW TEST
+### =====================================================
+### Complete POS workflow:
+### 1. Login
+### 2. List products
+### 3. Create transaction
+### 4. Add items to cart
+### 5. Complete transaction with payment
+### 6. View report
+### 7. Logout
+### =====================================================
+
+@baseUrl = http://localhost:5000
+@today = 2026-07-29
+
+### -----------------------------------------------------
+### STEP 1: Login as cashier
+### -----------------------------------------------------
+# @name step1_login
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{
+    "username": "cashier",
+    "password": "cashier123"
+}
+
+### -----------------------------------------------------
+### STEP 2: Verify authentication
+### -----------------------------------------------------
+# @name step2_verify_auth
+GET {{baseUrl}}/api/auth/me
+
+### -----------------------------------------------------
+### STEP 3: Get available products
+### -----------------------------------------------------
+# @name step3_list_products
+GET {{baseUrl}}/api/products
+
+### -----------------------------------------------------
+### STEP 4: Create new transaction
+### -----------------------------------------------------
+# @name step4_create_transaction
+POST {{baseUrl}}/api/transactions
+Content-Type: application/json
+
+{
+    "userId": "00000000-0000-0000-0000-000000000001"
+}
+
+### -----------------------------------------------------
+### STEP 5: Add Indomie Goreng (3 qty) to cart
+### -----------------------------------------------------
+# @name step5_add_indomie
+POST {{baseUrl}}/api/transactions/{{transaction_id}}/items
+Content-Type: application/json
+
+{
+    "productId": "{{indomie_id}}",
+    "quantity": 3
+}
+
+### -----------------------------------------------------
+### STEP 6: Add Aqua (2 qty) to cart
+### -----------------------------------------------------
+# @name step6_add_aqua
+POST {{baseUrl}}/api/transactions/{{transaction_id}}/items
+Content-Type: application/json
+
+{
+    "productId": "{{aqua_id}}",
+    "quantity": 2
+}
+
+### -----------------------------------------------------
+### STEP 7: View cart summary
+### -----------------------------------------------------
+# @name step7_view_cart
+GET {{baseUrl}}/api/transactions/{{transaction_id}}
+
+### -----------------------------------------------------
+### STEP 8: Complete transaction - cash payment (Rp 50,000)
+### Expected: Total = (3 x 3500) + (2 x 4000) + 11% tax
+### SubTotal = 10500 + 8000 = 18500
+### Tax = 18500 x 0.11 = 2035
+### Total = 18500 + 2035 = 20535
+### Change = 50000 - 20535 = 29465
+### -----------------------------------------------------
+# @name step8_complete_transaction
+POST {{baseUrl}}/api/transactions/{{transaction_id}}/complete
+Content-Type: application/json
+
+{
+    "paymentMethod": 0,
+    "amountPaid": 50000
+}
+
+### -----------------------------------------------------
+### STEP 9: Get daily report
+### -----------------------------------------------------
+# @name step9_daily_report
+GET {{baseUrl}}/api/reports/daily?date={{today}}
+
+### -----------------------------------------------------
+### STEP 10: Get transaction history
+### -----------------------------------------------------
+# @name step10_transaction_history
+GET {{baseUrl}}/api/reports/transactions?startDate={{today}}&endDate={{today}}
+
+### -----------------------------------------------------
+### STEP 11: Logout
+### -----------------------------------------------------
+# @name step11_logout
+POST {{baseUrl}}/api/auth/logout

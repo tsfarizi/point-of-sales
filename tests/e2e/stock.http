@@ -1,0 +1,132 @@
+### =====================================================
+### STOCK MANAGEMENT API TESTS
+### =====================================================
+### Test scenarios for stock operations
+### =====================================================
+
+@baseUrl = http://localhost:5000
+
+### -----------------------------------------------------
+### Scenario 1: List all stock
+### Expected: 200 OK with stock list
+### -----------------------------------------------------
+# @name list_stock
+GET {{baseUrl}}/api/stock
+
+### -----------------------------------------------------
+### Scenario 2: List low stock items only
+### Expected: 200 OK with filtered stock
+### -----------------------------------------------------
+# @name list_low_stock
+GET {{baseUrl}}/api/stock?lowStockOnly=true
+
+### -----------------------------------------------------
+### Scenario 3: Get stock by ID
+### Expected: 200 OK with stock details
+### -----------------------------------------------------
+# @name get_stock
+GET {{baseUrl}}/api/stock/{{stock_id}}
+
+### -----------------------------------------------------
+### Scenario 4: Get stock by non-existent ID
+### Expected: 404 Not Found
+### -----------------------------------------------------
+# @name get_stock_not_found
+GET {{baseUrl}}/api/stock/00000000-0000-0000-0000-000000000000
+
+### -----------------------------------------------------
+### Scenario 5: Adjust stock - increase (restock)
+### Expected: 200 OK with updated stock
+### -----------------------------------------------------
+# @name adjust_stock_increase
+POST {{baseUrl}}/api/stock/adjust
+Content-Type: application/json
+
+{
+    "stockId": "{{stock_id}}",
+    "type": 3,
+    "quantity": 50,
+    "reason": "Supplier delivery received"
+}
+
+### -----------------------------------------------------
+### Scenario 6: Adjust stock - decrease (sale)
+### Expected: 200 OK with updated stock
+### -----------------------------------------------------
+# @name adjust_stock_decrease
+POST {{baseUrl}}/api/stock/adjust
+Content-Type: application/json
+
+{
+    "stockId": "{{stock_id}}",
+    "type": 1,
+    "quantity": 10,
+    "reason": "Customer purchase"
+}
+
+### -----------------------------------------------------
+### Scenario 7: Adjust stock - return
+### Expected: 200 OK with updated stock
+### -----------------------------------------------------
+# @name adjust_stock_return
+POST {{baseUrl}}/api/stock/adjust
+Content-Type: application/json
+
+{
+    "stockId": "{{stock_id}}",
+    "type": 2,
+    "quantity": 5,
+    "reason": "Customer returned defective item"
+}
+
+### -----------------------------------------------------
+### Scenario 8: Adjust stock - zero quantity (invalid)
+### Expected: 400 Bad Request
+### -----------------------------------------------------
+# @name adjust_stock_zero_quantity
+POST {{baseUrl}}/api/stock/adjust
+Content-Type: application/json
+
+{
+    "stockId": "{{stock_id}}",
+    "type": 0,
+    "quantity": 0,
+    "reason": "Invalid zero quantity"
+}
+
+### -----------------------------------------------------
+### Scenario 9: Adjust stock - exceeds maximum (invalid)
+### Expected: 400 Bad Request
+### -----------------------------------------------------
+# @name adjust_stock_exceeds_max
+POST {{baseUrl}}/api/stock/adjust
+Content-Type: application/json
+
+{
+    "stockId": "{{stock_id}}",
+    "type": 3,
+    "quantity": 2000,
+    "reason": "Exceeds maximum adjustment"
+}
+
+### -----------------------------------------------------
+### Scenario 10: Adjust stock - negative result (invalid)
+### Expected: 400 Bad Request
+### -----------------------------------------------------
+# @name adjust_stock_negative_result
+POST {{baseUrl}}/api/stock/adjust
+Content-Type: application/json
+
+{
+    "stockId": "{{stock_id}}",
+    "type": 1,
+    "quantity": 99999,
+    "reason": "Would result in negative stock"
+}
+
+### -----------------------------------------------------
+### Scenario 11: Get stock movement history
+### Expected: 200 OK with movement records
+### -----------------------------------------------------
+# @name get_stock_history
+GET {{baseUrl}}/api/stock/{{stock_id}}/history

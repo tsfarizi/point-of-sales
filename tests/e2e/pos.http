@@ -1,0 +1,145 @@
+### =====================================================
+### POINT OF SALE (TRANSACTION) API TESTS
+### =====================================================
+### Test scenarios for cart and transaction operations
+### =====================================================
+
+@baseUrl = http://localhost:5000
+
+### -----------------------------------------------------
+### Scenario 1: Create new transaction
+### Expected: 201 Created with transaction details
+### -----------------------------------------------------
+# @name create_transaction
+POST {{baseUrl}}/api/transactions
+Content-Type: application/json
+
+{
+    "userId": "{{user_id}}"
+}
+
+### -----------------------------------------------------
+### Scenario 2: Get transaction/cart details
+### Expected: 200 OK with transaction details
+### -----------------------------------------------------
+# @name get_transaction
+GET {{baseUrl}}/api/transactions/{{transaction_id}}
+
+### -----------------------------------------------------
+### Scenario 3: Get non-existent transaction
+### Expected: 404 Not Found
+### -----------------------------------------------------
+# @name get_transaction_not_found
+GET {{baseUrl}}/api/transactions/00000000-0000-0000-0000-000000000000
+
+### -----------------------------------------------------
+### Scenario 4: Add item to cart
+### Expected: 200 OK with updated transaction
+### -----------------------------------------------------
+# @name add_item_to_cart
+POST {{baseUrl}}/api/transactions/{{transaction_id}}/items
+Content-Type: application/json
+
+{
+    "productId": "{{product_id}}",
+    "quantity": 3
+}
+
+### -----------------------------------------------------
+### Scenario 5: Add another item to cart
+### Expected: 200 OK with updated transaction
+### -----------------------------------------------------
+# @name add_another_item_to_cart
+POST {{baseUrl}}/api/transactions/{{transaction_id}}/items
+Content-Type: application/json
+
+{
+    "productId": "{{product_id_2}}",
+    "quantity": 2
+}
+
+### -----------------------------------------------------
+### Scenario 6: Add item with quantity exceeding stock
+### Expected: 400 Bad Request
+### -----------------------------------------------------
+# @name add_item_exceeds_stock
+POST {{baseUrl}}/api/transactions/{{transaction_id}}/items
+Content-Type: application/json
+
+{
+    "productId": "{{product_id}}",
+    "quantity": 99999
+}
+
+### -----------------------------------------------------
+### Scenario 7: Add item with zero quantity
+### Expected: 400 Bad Request
+### -----------------------------------------------------
+# @name add_item_zero_quantity
+POST {{baseUrl}}/api/transactions/{{transaction_id}}/items
+Content-Type: application/json
+
+{
+    "productId": "{{product_id}}",
+    "quantity": 0
+}
+
+### -----------------------------------------------------
+### Scenario 8: Get updated cart with items
+### Expected: 200 OK with cart details and items
+### -----------------------------------------------------
+# @name get_cart_with_items
+GET {{baseUrl}}/api/transactions/{{transaction_id}}
+
+### -----------------------------------------------------
+### Scenario 9: Remove item from cart
+### Expected: 200 OK with updated transaction
+### -----------------------------------------------------
+# @name remove_item_from_cart
+DELETE {{baseUrl}}/api/transactions/{{transaction_id}}/items/{{product_id}}
+
+### -----------------------------------------------------
+### Scenario 10: Remove non-existent item from cart
+### Expected: 400 Bad Request
+### -----------------------------------------------------
+# @name remove_nonexistent_item
+DELETE {{baseUrl}}/api/transactions/{{transaction_id}}/items/00000000-0000-0000-0000-000000000000
+
+### -----------------------------------------------------
+### Scenario 11: Complete transaction with cash payment
+### Expected: 200 OK with completed transaction
+### -----------------------------------------------------
+# @name complete_transaction_cash
+POST {{baseUrl}}/api/transactions/{{transaction_id}}/complete
+Content-Type: application/json
+
+{
+    "paymentMethod": 0,
+    "amountPaid": 50000
+}
+
+### -----------------------------------------------------
+### Scenario 12: Complete transaction with insufficient payment
+### Expected: 400 Bad Request
+### -----------------------------------------------------
+# @name complete_transaction_insufficient
+POST {{baseUrl}}/api/transactions/{{transaction_id}}/complete
+Content-Type: application/json
+
+{
+    "paymentMethod": 0,
+    "amountPaid": 100
+}
+
+### -----------------------------------------------------
+### Scenario 13: Complete already completed transaction
+### Expected: 400 Bad Request
+### -----------------------------------------------------
+# @name complete_already_completed
+POST {{baseUrl}}/api/transactions/{{transaction_id}}/complete
+Content-Type: application/json
+
+{
+    "paymentMethod": 0,
+    "amountPaid": 50000
+}

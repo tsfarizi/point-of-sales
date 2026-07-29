@@ -1,0 +1,60 @@
+@page "/Products"
+@model Pos.Web.Features.ProductCatalog.Pages.IndexModel
+@{
+    ViewData["Title"] = "Products";
+}
+
+<div class="flex items-center justify-between mb-8">
+    <div>
+        <h1>Products</h1>
+        <p class="text-muted">Manage your product catalog</p>
+    </div>
+    <a href="/Products/Create" class="btn btn-primary">Add Product</a>
+</div>
+
+<div class="card mb-8">
+    <form method="get" class="flex gap-4 items-center">
+        <input type="text" asp-for="SearchTerm" placeholder="Search by name or SKU..." style="flex: 1;" />
+        <select asp-for="CategoryId" asp-items="@(new SelectList(Model.Categories, "Id", "Name"))" style="width: 200px;">
+            <option value="">All Categories</option>
+        </select>
+        <button type="submit" class="btn btn-secondary">Filter</button>
+    </form>
+</div>
+
+<div class="card">
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>SKU</th>
+                <th>Price</th>
+                <th>Category</th>
+                <th class="text-right">Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (Model.Products.Count == 0)
+            {
+                <tr>
+                    <td colspan="5" class="text-center text-muted">No products found.</td>
+                </tr>
+            }
+            @foreach (var product in Model.Products)
+            {
+                <tr>
+                    <td>@product.Name</td>
+                    <td class="font-mono">@product.Sku</td>
+                    <td>$@product.Price.ToString("N2")</td>
+                    <td>@(product.Category?.Name ?? "—")</td>
+                    <td class="text-right">
+                        <div class="flex gap-2 justify-end">
+                            <a href="/Products/Details/@product.Id" class="btn btn-secondary btn-sm">View</a>
+                            <a href="/Products/Edit/@product.Id" class="btn btn-secondary btn-sm">Edit</a>
+                        </div>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

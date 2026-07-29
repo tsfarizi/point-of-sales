@@ -1,0 +1,47 @@
+@page "/Stock/Adjust"
+@model Pos.Web.Features.StockManagement.Pages.AdjustModel
+@{
+    ViewData["Title"] = "Adjust Stock";
+}
+
+<div class="flex items-center justify-between mb-8">
+    <div>
+        <h1>Adjust Stock</h1>
+        <p class="text-muted">Modify inventory levels for a stock item</p>
+    </div>
+    <a href="/Stock" class="btn btn-secondary">Back to Stock</a>
+</div>
+
+@if (!string.IsNullOrEmpty(Model.ErrorMessage))
+{
+    <div class="alert alert-error">@Model.ErrorMessage</div>
+}
+
+<div class="card">
+    <form method="post">
+        <input type="hidden" asp-for="Input.StockId" />
+        <div class="grid grid-cols-2 gap-4 mb-4">
+            <div class="form-group">
+                <label asp-for="Input.Type">Movement Type</label>
+                <select asp-for="Input.Type">
+                    <option value="Adjustment">Adjustment</option>
+                    <option value="Sale">Sale</option>
+                    <option value="Return">Return</option>
+                    <option value="Restock">Restock</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label asp-for="Input.Quantity">Quantity</label>
+                <input asp-for="Input.Quantity" type="number" />
+            </div>
+        </div>
+        <div class="form-group mb-4">
+            <label asp-for="Input.Reason">Reason</label>
+            <textarea asp-for="Input.Reason" rows="3" placeholder="Reason for adjustment"></textarea>
+        </div>
+        <div class="flex gap-4">
+            <button type="submit" class="btn btn-primary">Apply Adjustment</button>
+            <a href="/Stock" class="btn btn-secondary">Cancel</a>
+        </div>
+    </form>
+</div>

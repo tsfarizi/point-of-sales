@@ -1,0 +1,121 @@
+@page "/Transactions/Details"
+@model Pos.Web.Features.TransactionHistory.Pages.TransactionDetailsModel
+@{
+    ViewData["Title"] = "Transaction Details";
+}
+
+<div class="flex items-center justify-between mb-8">
+    <div>
+        <h1>Transaction Details</h1>
+        <p class="text-muted">View transaction record and line items</p>
+    </div>
+    <a href="/Transactions" class="btn btn-secondary">Back to List</a>
+</div>
+
+@if (!string.IsNullOrEmpty(Model.ErrorMessage))
+{
+    <div class="alert alert-error">@Model.ErrorMessage</div>
+}
+
+@if (Model.Transaction is not null)
+{
+    <div class="grid grid-cols-2 mb-8" style="gap: var(--space-8);">
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title">Transaction Info</h3>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: var(--space-3);">
+                <div class="flex justify-between">
+                    <span class="text-muted">Transaction #</span>
+                    <span class="font-mono font-semibold">@Model.Transaction.TransactionNumber</span>
+                </div>
+                <div class="flex justify-between">
+                    <span class="text-muted">Date</span>
+                    <span>@Model.Transaction.TransactionDate.ToString("dd MMM yyyy, HH:mm")</span>
+                </div>
+                <div class="flex justify-between">
+                    <span class="text-muted">Items</span>
+                    <span>@Model.Transaction.ItemCount</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title">Payment Info</h3>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: var(--space-3);">
+                <div class="flex justify-between">
+                    <span class="text-muted">Method</span>
+                    <span class="badge badge-success">@Model.Transaction.PaymentMethod</span>
+                </div>
+                <div class="flex justify-between">
+                    <span class="text-muted">Amount Paid</span>
+                    <span class="font-mono">Rp @Model.Transaction.AmountPaid.ToString("N0")</span>
+                </div>
+                <div class="flex justify-between">
+                    <span class="text-muted">Change</span>
+                    <span class="font-mono text-success">Rp @Model.Transaction.ChangeAmount.ToString("N0")</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card mb-8">
+        <div class="card-header">
+            <h3 class="card-title">Line Items</h3>
+        </div>
+        @if (Model.Transaction.Items.Count == 0)
+        {
+            <p class="text-muted text-center" style="padding: var(--space-8) 0;">No item details available for this transaction.</p>
+        }
+        else
+        {
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Product</th>
+                        <th>SKU</th>
+                        <th class="text-right">Qty</th>
+                        <th class="text-right">Unit Price</th>
+                        <th class="text-right">Total</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model.Transaction.Items)
+                    {
+                        <tr>
+                            <td>@item.ProductName</td>
+                            <td class="font-mono">@item.ProductSku</td>
+                            <td class="text-right">@item.Quantity</td>
+                            <td class="text-right font-mono">Rp @item.UnitPrice.ToString("N0")</td>
+                            <td class="text-right font-mono font-semibold">Rp @item.TotalPrice.ToString("N0")</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <h3 class="card-title">Summary</h3>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: var(--space-3); max-width: 400px; margin-left: auto;">
+            <div class="flex justify-between">
+                <span class="text-muted">Subtotal</span>
+                <span class="font-mono">Rp @Model.Transaction.SubTotal.ToString("N0")</span>
+            </div>
+            <div class="flex justify-between">
+                <span class="text-muted">Tax (11%)</span>
+                <span class="font-mono">Rp @Model.Transaction.TaxAmount.ToString("N0")</span>
+            </div>
+            <div style="border-top: 1px solid var(--color-border); padding-top: var(--space-3);">
+                <div class="flex justify-between font-bold" style="font-size: var(--text-lg);">
+                    <span>Total</span>
+                    <span class="text-accent">Rp @Model.Transaction.TotalAmount.ToString("N0")</span>
+                </div>
+            </div>
+        </div>
+    </div>
+}

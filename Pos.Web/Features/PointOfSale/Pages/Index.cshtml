@@ -1,0 +1,124 @@
+@page "/POS"
+@model Pos.Web.Features.PointOfSale.Pages.POSIndexModel
+@{
+    ViewData["Title"] = "Point of Sale";
+}
+
+<div class="flex items-center justify-between mb-8">
+    <div>
+        <h1>Point of Sale</h1>
+        <p class="text-muted">Process transactions and manage carts</p>
+    </div>
+    @if (Model.TransactionId is null)
+    {
+        <form method="post" asp-page-handler="StartTransaction">
+            <button type="submit" class="btn btn-primary">New Transaction</button>
+        </form>
+    }
+</div>
+
+@if (!string.IsNullOrEmpty(Model.ErrorMessage))
+{
+    <div class="alert alert-error">@Model.ErrorMessage</div>
+}
+
+@if (!string.IsNullOrEmpty(Model.SuccessMessage))
+{
+    <div class="alert alert-success">@Model.SuccessMessage</div>
+}
+
+<div class="grid" style="grid-template-columns: 1fr 400px; gap: var(--space-8);">
+    <div>
+        <div class="card mb-8">
+            <form method="get" class="flex gap-4 items-center">
+                <input type="text" asp-for="SearchTerm" placeholder="Search products by name or SKU..." style="flex: 1;" />
+                @if (Model.TransactionId.HasValue)
+                {
+                    <input type="hidden" asp-for="TransactionId" />
+                }
+                <button type="submit" class="btn btn-secondary">Search</button>
+            </form>
+        </div>
+
+        <div class="grid grid-cols-3 gap-4">
+            @foreach (var product in Model.Products)
+            {
+                <div class="card">
+                    <h4 style="margin-bottom: var(--space-1);">@product.Name</h4>
+                    <p class="font-mono text-muted" style="font-size: var(--text-sm); margin-bottom: var(--space-2);">@product.Sku</p>
+                    <p class="font-bold text-accent" style="font-size: var(--text-lg); margin-bottom: var(--space-4);">Rp @product.Price.ToString("N0")</p>
+                    @if (Model.TransactionId.HasValue)
+                    {
+                        <form method="post" asp-page-handler="AddToCart">
+                            <input type="hidden" name="productId" value="@product.Id" />
+                            <input type="hidden" name="quantity" value="1" />
+                            <input type="hidden" asp-for="TransactionId" />
+                            <button type="submit" class="btn btn-primary btn-sm" style="width: 100%;">Add to Cart</button>
+                        </form>
+                    }
+                    else
+                    {
+                        <button class="btn btn-secondary btn-sm" style="width: 100%;" disabled>Start Transaction First</button>
+                    }
+                </div>
+            }
+            @if (Model.Products.Count == 0)
+            {
+                <div style="grid-column: 1 / -1;">
+                    <p class="text-center text-muted">No products found.</p>
+                </div>
+            }
+        </div>
+    </div>
+
+    <div>
+        <div class="card" style="position: sticky; top: var(--space-8);">
+            <div class="card-header">
+                <h3 class="card-title">Cart</h3>
+                @if (Model.TransactionId.HasValue)
+                {
+                    <span class="font-mono text-muted" style="font-size: var(--text-sm);">#@Model.CurrentTransaction?.TransactionNumber</span>
+                }
+            </div>
+
+            @if (Model.CurrentTransaction is null || Model.CurrentTransaction.Items.Count == 0)
+            {
+                <p class="text-muted text-center" style="padding: var(--space-8) 0;">Cart is empty</p>
+            }
+            else
+            {
+                <div style="margin-bottom: var(--space-4);">
+                    @foreach (var item in Model.CurrentTransaction.Items)
+                    {
+                        <div class="flex items-center justify-between" style="padding: var(--space-3) 0; border-bottom: 1px solid var(--color-border);">
+                            <div style="flex: 1;">
+                                <p style="margin-bottom: var(--space-1);">@item.ProductName</p>
+                                <p class="text-muted" style="font-size: var(--text-sm); margin-bottom: 0;">@item.Quantity x Rp @item.UnitPrice.ToString("N0")</p>
+                            </div>
+                            <p class="font-semibold">Rp @item.TotalPrice.ToString("N0")</p>
+                        </div>
+                    }
+                </div>
+
+                <div style="border-top: 1px solid var(--color-border); padding-top: var(--space-4);">
+                    <div class="flex justify-between mb-4">
+                        <span class="text-muted">Subtotal</span>
+                        <span>Rp @Model.CurrentTransaction.SubTotal.ToString("N0")</span>
+                    </div>
+                    <div class="flex justify-between mb-4">
+                        <span class="text-muted">Tax (11%)</span>
+                        <span>Rp @Model.CurrentTransaction.TaxAmount.ToString("N0")</span>
+                    </div>
+                    <div class="flex justify-between font-bold" style="font-size: var(--text-lg);">
+                        <span>Total</span>
+                        <span class="text-accent">Rp @Model.CurrentTransaction.TotalAmount.ToString("N0")</span>
+                    </div>
+                </div>
+
+                <div style="margin-top: var(--space-6);">
+                    <a href="/POS/Cart?transactionId=@Model.TransactionId" class="btn btn-secondary" style="width: 100%; margin-bottom: var(--space-2);">View Cart Details</a>
+                </div>
+            }
+        </div>
+    </div>
+</div>

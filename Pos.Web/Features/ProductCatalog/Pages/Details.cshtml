@@ -1,0 +1,70 @@
+@page "/Products/Details/{id:guid}"
+@model Pos.Web.Features.ProductCatalog.Pages.DetailsModel
+@{
+    ViewData["Title"] = "Product Details";
+}
+
+<div class="flex items-center justify-between mb-8">
+    <div>
+        <h1>Product Details</h1>
+        <p class="text-muted">View product information</p>
+    </div>
+    <a href="/Products" class="btn btn-secondary">Back to List</a>
+</div>
+
+@if (Model.Product is null)
+{
+    <div class="alert alert-error">Product not found.</div>
+}
+else
+{
+    <div class="card mb-8">
+        <div class="grid grid-cols-2 gap-6">
+            <div>
+                <div class="text-muted" style="font-size: var(--text-sm); margin-bottom: var(--space-1);">Name</div>
+                <div style="font-size: var(--text-lg); font-weight: var(--weight-semibold);">@Model.Product.Name</div>
+            </div>
+            <div>
+                <div class="text-muted" style="font-size: var(--text-sm); margin-bottom: var(--space-1);">SKU</div>
+                <div class="font-mono" style="font-size: var(--text-lg);">@Model.Product.Sku</div>
+            </div>
+            <div>
+                <div class="text-muted" style="font-size: var(--text-sm); margin-bottom: var(--space-1);">Price</div>
+                <div style="font-size: var(--text-lg); font-weight: var(--weight-semibold); color: var(--color-accent);">$@Model.Product.Price.ToString("N2")</div>
+            </div>
+            <div>
+                <div class="text-muted" style="font-size: var(--text-sm); margin-bottom: var(--space-1);">Category</div>
+                <div style="font-size: var(--text-lg);">@(Model.Product.Category?.Name ?? "—")</div>
+            </div>
+            <div>
+                <div class="text-muted" style="font-size: var(--text-sm); margin-bottom: var(--space-1);">Status</div>
+                <div>
+                    @if (Model.Product.IsActive)
+                    {
+                        <span class="badge badge-success">Active</span>
+                    }
+                    else
+                    {
+                        <span class="badge badge-danger">Inactive</span>
+                    }
+                </div>
+            </div>
+            <div>
+                <div class="text-muted" style="font-size: var(--text-sm); margin-bottom: var(--space-1);">Created At</div>
+                <div>@Model.Product.CreatedAt.ToString("yyyy-MM-dd HH:mm")</div>
+            </div>
+        </div>
+        @if (!string.IsNullOrWhiteSpace(Model.Product.Description))
+        {
+            <div style="margin-top: var(--space-6); padding-top: var(--space-6); border-top: 1px solid var(--color-border);">
+                <div class="text-muted" style="font-size: var(--text-sm); margin-bottom: var(--space-1);">Description</div>
+                <div>@Model.Product.Description</div>
+            </div>
+        }
+    </div>
+
+    <div class="flex gap-4">
+        <a href="/Products/Edit/@Model.Product.Id" class="btn btn-primary">Edit Product</a>
+        <a href="/Products" class="btn btn-secondary">Back to List</a>
+    </div>
+}

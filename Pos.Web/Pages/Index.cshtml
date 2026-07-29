@@ -1,0 +1,42 @@
+@page
+@model IndexModel
+@{
+    ViewData["Title"] = "Dashboard";
+}
+
+<div class="flex items-center justify-between mb-8">
+    <div>
+        <h1>Dashboard</h1>
+        <p class="text-muted">Welcome to the Point of Sale system</p>
+    </div>
+</div>
+
+<div class="grid grid-cols-4 gap-4 mb-8">
+    <div class="card">
+        <div class="text-muted" style="font-size: var(--text-sm); margin-bottom: var(--space-2);">Today's Sales</div>
+        <div style="font-size: var(--text-3xl); font-weight: var(--weight-bold);">$0</div>
+    </div>
+    <div class="card">
+        <div class="text-muted" style="font-size: var(--text-sm); margin-bottom: var(--space-2);">Transactions</div>
+        <div style="font-size: var(--text-3xl); font-weight: var(--weight-bold);">0</div>
+    </div>
+    <div class="card">
+        <div class="text-muted" style="font-size: var(--text-sm); margin-bottom: var(--space-2);">Products</div>
+        <div style="font-size: var(--text-3xl); font-weight: var(--weight-bold);">0</div>
+    </div>
+    <div class="card">
+        <div class="text-muted" style="font-size: var(--text-sm); margin-bottom: var(--space-2);">Low Stock</div>
+        <div style="font-size: var(--text-3xl); font-weight: var(--weight-bold); color: var(--color-warning);">0</div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h3 class="card-title">Quick Actions</h3>
+    </div>
+    <div class="flex gap-4">
+        <a href="/POS" class="btn btn-primary">New Sale</a>
+        <a href="/Products/Create" class="btn btn-secondary">Add Product</a>
+        <a href="/Stock" class="btn btn-secondary">Check Stock</a>
+    </div>
+</div>

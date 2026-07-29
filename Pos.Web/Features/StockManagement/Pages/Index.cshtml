@@ -1,0 +1,82 @@
+@page "/Stock"
+@model Pos.Web.Features.StockManagement.Pages.StockIndexModel
+@{
+    ViewData["Title"] = "Stock Management";
+}
+
+<div class="flex items-center justify-between mb-8">
+    <div>
+        <h1>Stock Management</h1>
+        <p class="text-muted">Monitor and adjust inventory levels</p>
+    </div>
+</div>
+
+@if (!string.IsNullOrEmpty(Model.ErrorMessage))
+{
+    <div class="alert alert-error">@Model.ErrorMessage</div>
+}
+
+@if (!string.IsNullOrEmpty(Model.SuccessMessage))
+{
+    <div class="alert alert-success">@Model.SuccessMessage</div>
+}
+
+<div class="card">
+    <div class="card-header">
+        <h3 class="card-title">Inventory</h3>
+        <form method="get" class="flex gap-2">
+            <label class="flex items-center gap-2" style="font-size: var(--text-sm); color: var(--color-text-muted);">
+                <input type="checkbox" name="lowStockOnly" value="true" @(Model.LowStockOnly ? "checked" : "") onchange="this.form.submit()" />
+                Low stock only
+            </label>
+        </form>
+    </div>
+
+    @if (Model.Stocks.Count == 0)
+    {
+        <p class="text-muted">No stock records found.</p>
+    }
+    else
+    {
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Product ID</th>
+                    <th>Quantity</th>
+                    <th>Minimum</th>
+                    <th>Status</th>
+                    <th>Last Updated</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var stock in Model.Stocks)
+                {
+                    var isLow = stock.Quantity < stock.MinimumQuantity;
+                    <tr>
+                        <td class="font-mono">@stock.ProductId.ToString().Substring(0, 8)...</td>
+                        <td class="font-bold">@stock.Quantity</td>
+                        <td>@stock.MinimumQuantity</td>
+                        <td>
+                            @if (isLow)
+                            {
+                                <span class="badge badge-warning">Low Stock</span>
+                            }
+                            else
+                            {
+                                <span class="badge badge-success">In Stock</span>
+                            }
+                        </td>
+                        <td style="font-size: var(--text-sm); color: var(--color-text-muted);">@stock.LastUpdated.ToString("yyyy-MM-dd HH:mm")</td>
+                        <td>
+                            <div class="flex gap-2">
+                                <a href="/Stock/Adjust?stockId=@stock.Id" class="btn btn-sm btn-secondary">Adjust</a>
+                                <a href="/Stock/History?stockId=@stock.Id" class="btn btn-sm btn-secondary">History</a>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+</div>

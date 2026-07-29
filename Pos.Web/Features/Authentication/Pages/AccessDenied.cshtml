@@ -1,0 +1,13 @@
+@page "/AccessDenied"
+@{
+    ViewData["Title"] = "Access Denied";
+    Layout = "/Pages/Shared/_LoginLayout.cshtml";
+}
+
+<div class="login-container">
+    <div class="login-card text-center">
+        <h1 style="font-size: var(--text-3xl); margin-bottom: var(--space-4);">Access Denied</h1>
+        <p class="text-muted" style="margin-bottom: var(--space-6);">You do not have permission to access this resource.</p>
+        <a href="javascript:history.back()" class="btn btn-secondary">Go Back</a>
+    </div>
+</div>

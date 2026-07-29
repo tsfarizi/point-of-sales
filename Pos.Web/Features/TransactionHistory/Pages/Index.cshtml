@@ -1,0 +1,81 @@
+@page "/Transactions"
+@model Pos.Web.Features.TransactionHistory.Pages.TransactionsIndexModel
+@{
+    ViewData["Title"] = "Transactions";
+}
+
+<div class="flex items-center justify-between mb-8">
+    <div>
+        <h1>Transaction History</h1>
+        <p class="text-muted">View past transactions and search records</p>
+    </div>
+    <a href="/Transactions/Report" class="btn btn-secondary">Daily Report</a>
+</div>
+
+@if (!string.IsNullOrEmpty(Model.ErrorMessage))
+{
+    <div class="alert alert-error">@Model.ErrorMessage</div>
+}
+
+<div class="card mb-8">
+    <form method="get" class="flex gap-4 items-center">
+        <input type="date" name="startDate" value="@Model.StartDate" style="width: 200px;" />
+        <input type="date" name="endDate" value="@Model.EndDate" style="width: 200px;" />
+        <input type="text" name="searchTerm" value="@Model.SearchTerm" placeholder="Search by transaction number..." style="flex: 1;" />
+        <button type="submit" class="btn btn-secondary">Filter</button>
+    </form>
+</div>
+
+<div class="card">
+    @if (Model.Transactions.Count == 0)
+    {
+        <p class="text-muted text-center" style="padding: var(--space-8) 0;">No transactions found.</p>
+    }
+    else
+    {
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Transaction #</th>
+                    <th>Date</th>
+                    <th>Items</th>
+                    <th>Total</th>
+                    <th>Payment</th>
+                    <th class="text-right">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var transaction in Model.Transactions)
+                {
+                    <tr>
+                        <td class="font-mono font-semibold">@transaction.TransactionNumber</td>
+                        <td style="font-size: var(--text-sm);">@transaction.TransactionDate.ToString("dd MMM yyyy, HH:mm")</td>
+                        <td>@transaction.ItemCount</td>
+                        <td class="font-mono text-accent">Rp @transaction.TotalAmount.ToString("N0")</td>
+                        <td><span class="badge badge-success">@transaction.PaymentMethod</span></td>
+                        <td class="text-right">
+                            <a href="/Transactions/Details?id=@transaction.Id" class="btn btn-secondary btn-sm">View</a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+
+        @if (Model.TotalPages > 1)
+        {
+            <div class="flex items-center justify-between" style="padding-top: var(--space-4); border-top: 1px solid var(--color-border);">
+                <span class="text-muted" style="font-size: var(--text-sm);">Page @Model.CurrentPage of @Model.TotalPages (@Model.TotalCount total)</span>
+                <div class="flex gap-2">
+                    @if (Model.CurrentPage > 1)
+                    {
+                        <a href="?currentPage=@(Model.CurrentPage - 1)&startDate=@Model.StartDate&endDate=@Model.EndDate&searchTerm=@Model.SearchTerm" class="btn btn-secondary btn-sm">Previous</a>
+                    }
+                    @if (Model.CurrentPage < Model.TotalPages)
+                    {
+                        <a href="?currentPage=@(Model.CurrentPage + 1)&startDate=@Model.StartDate&endDate=@Model.EndDate&searchTerm=@Model.SearchTerm" class="btn btn-secondary btn-sm">Next</a>
+                    }
+                </div>
+            </div>
+        }
+    }
+</div>

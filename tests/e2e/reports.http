@@ -1,0 +1,64 @@
+### =====================================================
+### REPORTS API TESTS
+### =====================================================
+### Test scenarios for daily reports and transaction history
+### =====================================================
+
+@baseUrl = http://localhost:5000
+@today = 2026-07-29
+
+### -----------------------------------------------------
+### Scenario 1: Get daily report for today
+### Expected: 200 OK with daily report
+### -----------------------------------------------------
+# @name get_daily_report_today
+GET {{baseUrl}}/api/reports/daily?date={{today}}
+
+### -----------------------------------------------------
+### Scenario 2: Get daily report for specific date
+### Expected: 200 OK with daily report
+### -----------------------------------------------------
+# @name get_daily_report_specific_date
+GET {{baseUrl}}/api/reports/daily?date=2026-01-15
+
+### -----------------------------------------------------
+### Scenario 3: Get daily report without date (defaults to today)
+### Expected: 200 OK with daily report
+### -----------------------------------------------------
+# @name get_daily_report_default
+GET {{baseUrl}}/api/reports/daily
+
+### -----------------------------------------------------
+### Scenario 4: Get transaction list (today only)
+### Expected: 200 OK with transaction records
+### -----------------------------------------------------
+# @name get_transactions_today
+GET {{baseUrl}}/api/reports/transactions?startDate={{today}}&endDate={{today}}
+
+### -----------------------------------------------------
+### Scenario 5: Get transaction list with date range
+### Expected: 200 OK with transaction records
+### -----------------------------------------------------
+# @name get_transactions_date_range
+GET {{baseUrl}}/api/reports/transactions?startDate=2026-01-01&endDate=2026-12-31
+
+### -----------------------------------------------------
+### Scenario 6: Get transaction list with search
+### Expected: 200 OK with filtered transaction records
+### -----------------------------------------------------
+# @name get_transactions_search
+GET {{baseUrl}}/api/reports/transactions?search=TRX
+
+### -----------------------------------------------------
+### Scenario 7: Get transaction list with pagination
+### Expected: 200 OK with paginated results
+### -----------------------------------------------------
+# @name get_transactions_pagination
+GET {{baseUrl}}/api/reports/transactions?page=1&pageSize=10
+
+### -----------------------------------------------------
+### Scenario 8: Get transaction list (empty result)
+### Expected: 200 OK with empty records array
+### -----------------------------------------------------
+# @name get_transactions_empty
+GET {{baseUrl}}/api/reports/transactions?startDate=2000-01-01&endDate=2000-01-01

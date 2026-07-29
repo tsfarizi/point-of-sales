@@ -1,0 +1,109 @@
+@page "/Transactions/Report"
+@model Pos.Web.Features.TransactionHistory.Pages.ReportModel
+@{
+    ViewData["Title"] = "Daily Report";
+}
+
+<div class="flex items-center justify-between mb-8">
+    <div>
+        <h1>Daily Sales Report</h1>
+        <p class="text-muted">View daily sales summary and breakdown</p>
+    </div>
+    <a href="/Transactions" class="btn btn-secondary">Back to Transactions</a>
+</div>
+
+<div class="card mb-8">
+    <form method="get" class="flex gap-4 items-center">
+        <input type="date" asp-for="ReportDate" style="width: 200px;" />
+        <button type="submit" class="btn btn-secondary">Generate Report</button>
+        @if (Model.Report is not null)
+        {
+            <button type="submit" asp-page-handler="Export" class="btn btn-primary">Export to JSON</button>
+        }
+    </form>
+</div>
+
+@if (!string.IsNullOrEmpty(Model.ErrorMessage))
+{
+    <div class="alert alert-error">@Model.ErrorMessage</div>
+}
+
+@if (Model.Report is not null)
+{
+    <div class="grid grid-cols-3 mb-8" style="gap: var(--space-8);">
+        <div class="card" style="text-align: center;">
+            <p class="text-muted mb-4" style="font-size: var(--text-sm);">Total Sales</p>
+            <p class="font-mono font-bold text-accent" style="font-size: var(--text-2xl);">Rp @Model.Report.TotalSales.ToString("N0")</p>
+        </div>
+        <div class="card" style="text-align: center;">
+            <p class="text-muted mb-4" style="font-size: var(--text-sm);">Transactions</p>
+            <p class="font-mono font-bold" style="font-size: var(--text-2xl);">@Model.Report.TotalTransactions</p>
+        </div>
+        <div class="card" style="text-align: center;">
+            <p class="text-muted mb-4" style="font-size: var(--text-sm);">Average Value</p>
+            <p class="font-mono font-bold" style="font-size: var(--text-2xl);">Rp @Model.Report.AverageTransactionValue.ToString("N0")</p>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-2" style="gap: var(--space-8);">
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title">Top Selling Products</h3>
+            </div>
+            @if (Model.Report.TopProducts.Count == 0)
+            {
+                <p class="text-muted text-center" style="padding: var(--space-8) 0;">No product data available.</p>
+            }
+            else
+            {
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Product</th>
+                            <th class="text-right">Quantity Sold</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var product in Model.Report.TopProducts)
+                        {
+                            <tr>
+                                <td>@product.ProductName</td>
+                                <td class="text-right font-mono font-semibold">@product.Quantity</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title">Payment Method Breakdown</h3>
+            </div>
+            @if (Model.Report.PaymentMethodBreakdown.Count == 0)
+            {
+                <p class="text-muted text-center" style="padding: var(--space-8) 0;">No payment data available.</p>
+            }
+            else
+            {
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Method</th>
+                            <th class="text-right">Total</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var kvp in Model.Report.PaymentMethodBreakdown)
+                        {
+                            <tr>
+                                <td><span class="badge badge-success">@kvp.Key</span></td>
+                                <td class="text-right font-mono font-semibold">Rp @kvp.Value.ToString("N0")</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+        </div>
+    </div>
+}

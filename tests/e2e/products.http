@@ -1,0 +1,144 @@
+### =====================================================
+### PRODUCT CATALOG API TESTS
+### =====================================================
+### Test scenarios for product CRUD operations
+### =====================================================
+
+@baseUrl = http://localhost:5000
+
+### -----------------------------------------------------
+### Scenario 1: List all products
+### Expected: 200 OK with array of products
+### -----------------------------------------------------
+# @name list_products
+GET {{baseUrl}}/api/products
+
+### -----------------------------------------------------
+### Scenario 2: List products with search filter
+### Expected: 200 OK with filtered products
+### -----------------------------------------------------
+# @name list_products_search
+GET {{baseUrl}}/api/products?search=Indomie
+
+### -----------------------------------------------------
+### Scenario 3: List products by category
+### Expected: 200 OK with filtered products
+### -----------------------------------------------------
+# @name list_products_by_category
+GET {{baseUrl}}/api/products?categoryId={{category_id}}
+
+### -----------------------------------------------------
+### Scenario 4: Get all categories
+### Expected: 200 OK with category list
+### -----------------------------------------------------
+# @name list_categories
+GET {{baseUrl}}/api/categories
+
+### -----------------------------------------------------
+### Scenario 5: Create new product
+### Expected: 201 Created with product details
+### -----------------------------------------------------
+# @name create_product
+POST {{baseUrl}}/api/products
+Content-Type: application/json
+
+{
+    "name": "Teh Botol Sosro",
+    "sku": "BEV-005",
+    "description": "Sweet tea in bottle",
+    "price": 8000,
+    "categoryId": "{{category_id}}"
+}
+
+### -----------------------------------------------------
+### Scenario 6: Create product with invalid SKU format
+### Expected: 400 Bad Request
+### -----------------------------------------------------
+# @name create_product_invalid_sku
+POST {{baseUrl}}/api/products
+Content-Type: application/json
+
+{
+    "name": "Invalid Product",
+    "sku": "INVALID",
+    "description": "Product with invalid SKU",
+    "price": 10000,
+    "categoryId": "{{category_id}}"
+}
+
+### -----------------------------------------------------
+### Scenario 7: Create product with negative price
+### Expected: 400 Bad Request
+### -----------------------------------------------------
+# @name create_product_negative_price
+POST {{baseUrl}}/api/products
+Content-Type: application/json
+
+{
+    "name": "Negative Price Product",
+    "sku": "FOD-010",
+    "description": "Product with negative price",
+    "price": -5000,
+    "categoryId": "{{category_id}}"
+}
+
+### -----------------------------------------------------
+### Scenario 8: Create product with duplicate SKU
+### Expected: 400 Bad Request
+### -----------------------------------------------------
+# @name create_product_duplicate_sku
+POST {{baseUrl}}/api/products
+Content-Type: application/json
+
+{
+    "name": "Duplicate SKU Product",
+    "sku": "FOD-001",
+    "description": "Product with duplicate SKU",
+    "price": 5000,
+    "categoryId": "{{category_id}}"
+}
+
+### -----------------------------------------------------
+### Scenario 9: Get product by ID
+### Expected: 200 OK with product details
+### -----------------------------------------------------
+# @name get_product
+GET {{baseUrl}}/api/products/{{product_id}}
+
+### -----------------------------------------------------
+### Scenario 10: Get product by non-existent ID
+### Expected: 404 Not Found
+### -----------------------------------------------------
+# @name get_product_not_found
+GET {{baseUrl}}/api/products/00000000-0000-0000-0000-000000000000
+
+### -----------------------------------------------------
+### Scenario 11: Update product
+### Expected: 200 OK with updated product
+### -----------------------------------------------------
+# @name update_product
+PUT {{baseUrl}}/api/products/{{product_id}}
+Content-Type: application/json
+
+{
+    "id": "{{product_id}}",
+    "name": "Indomie Goreng Updated",
+    "sku": "FOD-001",
+    "description": "Updated instant noodle goreng",
+    "price": 4000,
+    "categoryId": "{{category_id}}"
+}
+
+### -----------------------------------------------------
+### Scenario 12: Delete product (soft delete)
+### Expected: 200 OK with confirmation
+### -----------------------------------------------------
+# @name delete_product
+DELETE {{baseUrl}}/api/products/{{product_id}}
+
+### -----------------------------------------------------
+### Scenario 13: Verify deleted product is inactive
+### Expected: 200 OK with isActive=false
+### -----------------------------------------------------
+# @name verify_product_deleted
+GET {{baseUrl}}/api/products/{{product_id}}

@@ -1,0 +1,118 @@
+@page "/POS/Receipt"
+@model Pos.Web.Features.PointOfSale.Pages.ReceiptModel
+@{
+    ViewData["Title"] = "Receipt";
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Receipt - @Model.Transaction?.TransactionNumber</title>
+    <link rel="stylesheet" href="~/css/tokens.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <style>
+        body { background: var(--color-paper); color: var(--color-text); }
+        .receipt-wrapper { display: flex; align-items: center; justify-content: center; min-height: 100vh; padding: var(--space-8); }
+        .receipt { max-width: 420px; width: 100%; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg); padding: var(--space-8); }
+        .receipt-header { text-align: center; margin-bottom: var(--space-6); padding-bottom: var(--space-6); border-bottom: 1px dashed var(--color-border); }
+        .receipt-title { font-size: var(--text-2xl); font-weight: var(--weight-bold); margin-bottom: var(--space-2); }
+        .receipt-number { font-family: var(--font-mono); font-size: var(--text-sm); color: var(--color-text-muted); }
+        .receipt-date { font-size: var(--text-sm); color: var(--color-text-muted); margin-top: var(--space-2); }
+        .receipt-items { margin-bottom: var(--space-6); }
+        .receipt-item { display: flex; justify-content: space-between; padding: var(--space-2) 0; font-size: var(--text-sm); }
+        .receipt-item-name { flex: 1; }
+        .receipt-item-qty { width: 40px; text-align: center; color: var(--color-text-muted); }
+        .receipt-item-price { width: 100px; text-align: right; font-family: var(--font-mono); }
+        .receipt-divider { border-top: 1px dashed var(--color-border); margin: var(--space-4) 0; }
+        .receipt-summary-row { display: flex; justify-content: space-between; padding: var(--space-1) 0; font-size: var(--text-sm); }
+        .receipt-total { font-size: var(--text-lg); font-weight: var(--weight-bold); }
+        .receipt-payment { margin-top: var(--space-6); padding-top: var(--space-4); border-top: 1px dashed var(--color-border); font-size: var(--text-sm); }
+        .receipt-payment-row { display: flex; justify-content: space-between; padding: var(--space-1) 0; }
+        .receipt-footer { text-align: center; margin-top: var(--space-6); padding-top: var(--space-4); border-top: 1px dashed var(--color-border); }
+        .receipt-footer p { color: var(--color-text-muted); font-size: var(--text-sm); margin-bottom: var(--space-2); }
+        .receipt-actions { display: flex; gap: var(--space-4); margin-top: var(--space-6); justify-content: center; }
+        @@media print {
+            .no-print { display: none !important; }
+            body { background: white; color: black; }
+            .receipt { border: none; box-shadow: none; }
+        }
+    </style>
+</head>
+<body>
+    <div class="receipt-wrapper">
+        @if (Model.Transaction is null)
+        {
+            <div class="receipt">
+                <p class="text-center text-muted">Receipt not found.</p>
+                <div class="receipt-actions no-print">
+                    <a href="/POS" class="btn btn-primary">Back to POS</a>
+                </div>
+            </div>
+        }
+        else
+        {
+            <div class="receipt">
+                <div class="receipt-header">
+                    <div class="receipt-title">POS Receipt</div>
+                    <div class="receipt-number">@Model.Transaction.TransactionNumber</div>
+                    <div class="receipt-date">@Model.Transaction.CompletedAt?.ToString("dd MMM yyyy, HH:mm") ?? Model.Transaction.CreatedAt.ToString("dd MMM yyyy, HH:mm")</div>
+                </div>
+
+                <div class="receipt-items">
+                    @foreach (var item in Model.Transaction.Items)
+                    {
+                        <div class="receipt-item">
+                            <span class="receipt-item-name">@item.ProductName</span>
+                            <span class="receipt-item-qty">@item.Quantity</span>
+                            <span class="receipt-item-price">Rp @item.TotalPrice.ToString("N0")</span>
+                        </div>
+                    }
+                </div>
+
+                <div class="receipt-divider"></div>
+
+                <div class="receipt-summary-row">
+                    <span class="text-muted">Subtotal</span>
+                    <span>Rp @Model.Transaction.SubTotal.ToString("N0")</span>
+                </div>
+                <div class="receipt-summary-row">
+                    <span class="text-muted">Tax (11%)</span>
+                    <span>Rp @Model.Transaction.TaxAmount.ToString("N0")</span>
+                </div>
+                <div class="receipt-divider"></div>
+                <div class="receipt-summary-row receipt-total">
+                    <span>Total</span>
+                    <span class="text-accent">Rp @Model.Transaction.TotalAmount.ToString("N0")</span>
+                </div>
+
+                <div class="receipt-payment">
+                    <div class="receipt-payment-row">
+                        <span class="text-muted">Payment Method</span>
+                        <span>@Model.Transaction.PaymentMethod</span>
+                    </div>
+                    <div class="receipt-payment-row">
+                        <span class="text-muted">Amount Paid</span>
+                        <span>Rp @Model.Transaction.AmountPaid.ToString("N0")</span>
+                    </div>
+                    <div class="receipt-payment-row">
+                        <span class="text-muted">Change</span>
+                        <span class="text-success">Rp @Model.Transaction.ChangeAmount.ToString("N0")</span>
+                    </div>
+                </div>
+
+                <div class="receipt-footer">
+                    <p>Thank you for your purchase!</p>
+                </div>
+
+                <div class="receipt-actions no-print">
+                    <button onclick="window.print()" class="btn btn-primary">Print Receipt</button>
+                    <a href="/POS" class="btn btn-secondary">New Transaction</a>
+                </div>
+            </div>
+        }
+    </div>
+</body>
+</html>
